@@ -85,6 +85,15 @@ describe('Resolve trailing slash', () => {
       expect(loc.pathname).toBe('/the/example/endpoint/without/trailing/slash')
       expect(loc.searchParams.get('exampleParam')).toBe('1')
     })
+
+    it('should trim multiple trailing slashes in a single redirect', async () => {
+      const resp = await app.request('/the/example/endpoint/without/trailing/slash///?exampleParam=1')
+      const loc = new URL(resp.headers.get('location')!)
+
+      expect(resp.status).toBe(301)
+      expect(loc.pathname).toBe('/the/example/endpoint/without/trailing/slash')
+      expect(loc.searchParams.get('exampleParam')).toBe('1')
+    })
   })
 
   describe('trimTrailingSlash middleware with alwaysRedirect option', () => {
@@ -151,6 +160,14 @@ describe('Resolve trailing slash', () => {
       expect(resp).not.toBeNull()
       expect(resp.status).toBe(301)
       expect(loc.pathname).toBe('/my-path/something')
+    })
+
+    it('should trim multiple trailing slashes in a single redirect', async () => {
+      const resp = await app.request('/exact-path///')
+      const loc = new URL(resp.headers.get('location')!)
+
+      expect(resp.status).toBe(301)
+      expect(loc.pathname).toBe('/exact-path')
     })
   })
 
